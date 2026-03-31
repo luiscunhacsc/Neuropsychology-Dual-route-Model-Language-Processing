@@ -1,0 +1,2669 @@
+<!doctype html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Neurocognitive Model - Study and Test</title>
+  <style>
+    :root {
+      --bg-a: #f1f8f7;
+      --bg-b: #eef2f6;
+      --surface: #ffffff;
+      --line: #cfdae2;
+      --text: #16202b;
+      --muted: #4b6073;
+      --accent: #0d7f67;
+      --accent-strong: #0a6a56;
+      --accent-soft: #dcf4ed;
+      --accent-outline: rgba(13, 127, 103, 0.22);
+      --attention: #ee9b21;
+      --slot-empty: rgba(255, 255, 255, 0.9);
+      --panel-shadow: 0 10px 30px rgba(18, 39, 58, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Aptos", "Segoe UI", "Trebuchet MS", sans-serif;
+      color: var(--text);
+      background: radial-gradient(circle at 10% 8%, #ebf7f0 0%, var(--bg-a) 40%, var(--bg-b) 100%);
+      overflow: hidden;
+    }
+
+    body[data-mode="teste"] {
+      --accent: #1e6ea0;
+      --accent-strong: #125278;
+      --accent-soft: #ddeefe;
+      --accent-outline: rgba(30, 110, 160, 0.24);
+    }
+
+    .app {
+      max-width: 1800px;
+      margin: 0 auto;
+      height: 100vh;
+      padding: clamp(6px, 0.9vw, 12px);
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr);
+      gap: clamp(6px, 0.9vh, 10px);
+    }
+
+    .header {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 8px 10px;
+      box-shadow: var(--panel-shadow);
+      display: flex;
+      align-items: center;
+      min-height: 64px;
+    }
+
+    .header-top {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      min-height: 0;
+    }
+
+    .header-brand {
+      min-width: 0;
+      display: grid;
+      gap: 2px;
+    }
+
+    .eyebrow {
+      margin: 0;
+      font-size: 0.64rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #426579;
+      font-weight: 700;
+    }
+
+    .title {
+      font-size: clamp(1rem, 1.25vw, 1.26rem);
+      margin: 2px 0 0;
+      letter-spacing: 0.3px;
+      line-height: 1.1;
+    }
+
+    .hint {
+      margin: 1px 0 0;
+      color: var(--muted);
+      font-size: clamp(0.72rem, 0.74vw, 0.82rem);
+      line-height: 1.2;
+      max-width: min(80ch, 100%);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-rail {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+      min-width: 0;
+      flex-wrap: wrap;
+    }
+
+    .state-pills {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      align-items: center;
+    }
+
+    .state-pill {
+      border: 1px solid #cddae6;
+      background: linear-gradient(180deg, #ffffff 0%, #f3f8ff 100%);
+      color: #254760;
+      border-radius: 999px;
+      padding: 4px 9px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      letter-spacing: 0.015em;
+      white-space: nowrap;
+    }
+
+    .side-controls {
+      display: grid;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .controls-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+      align-items: stretch;
+    }
+
+    .control-block {
+      border: 1px solid #d4e0e7;
+      border-radius: 10px;
+      padding: 6px 8px;
+      background: linear-gradient(180deg, #ffffff 0%, #f8fcff 100%);
+      display: grid;
+      gap: 5px;
+      min-height: 0;
+    }
+
+    .control-label {
+      margin: 0;
+      font-size: 0.62rem;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      font-weight: 700;
+      color: #456275;
+    }
+
+    .mode-block {
+      border-color: var(--accent-outline);
+      background: linear-gradient(160deg, #ffffff 0%, var(--accent-soft) 100%);
+    }
+
+    .mode-switch {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 5px;
+    }
+
+    .mode-btn {
+      border: 1px solid #bfd2dc;
+      border-radius: 9px;
+      padding: 5px 7px;
+      background: #fff;
+      color: #214358;
+      font-size: 0.79rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease, background-color 0.18s ease;
+    }
+
+    .mode-btn.active {
+      background: var(--accent);
+      border-color: var(--accent-strong);
+      color: #fff;
+      box-shadow: 0 8px 18px var(--accent-outline);
+      transform: translateY(-1px);
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 5px;
+    }
+
+    .tab {
+      border: 1px solid var(--line);
+      background: #f5fafc;
+      color: var(--text);
+      border-radius: 9px;
+      padding: 5px 7px;
+      font-size: 0.76rem;
+      cursor: pointer;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease, background-color 0.18s ease;
+      text-align: left;
+      display: grid;
+      gap: 1px;
+      min-height: 38px;
+    }
+
+    .tab.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+      transform: translateY(-1px) scale(1.01);
+      box-shadow: 0 8px 18px var(--accent-outline);
+    }
+
+    .tab-title {
+      font-weight: 700;
+      line-height: 1.16;
+    }
+
+    .tab-subtitle {
+      font-size: 0.62rem;
+      opacity: 0.88;
+      line-height: 1.05;
+    }
+
+    .study-filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-content: flex-start;
+    }
+
+    .study-filter {
+      border: 1px solid #c7d6e0;
+      background: #f7fbff;
+      color: #2a475b;
+      border-radius: 999px;
+      padding: 3px 8px;
+      font-size: 0.74rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .study-filter.active {
+      border-color: var(--accent-strong);
+      background: var(--accent-soft);
+      color: var(--accent-strong);
+      font-weight: 700;
+    }
+
+    .action-btn {
+      align-self: stretch;
+      border: 1px solid #d0dce4;
+      background: linear-gradient(180deg, #ffffff 0%, #f6fafc 100%);
+      border-radius: 9px;
+      padding: 6px 10px;
+      cursor: pointer;
+      color: var(--text);
+      font-size: 0.77rem;
+      font-weight: 600;
+      white-space: normal;
+      line-height: 1.1;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease, background-color 0.18s ease;
+    }
+
+    .action-btn:hover {
+      background: #eef5fb;
+      border-color: #b9cad7;
+      transform: translateY(-1px);
+    }
+
+    .action-btn:focus-visible {
+      outline: 0;
+      box-shadow: 0 0 0 3px rgba(13, 127, 103, 0.24);
+    }
+
+    .action-btn.exit-btn {
+      border-color: #e3c7c7;
+      background: linear-gradient(180deg, #fffdfd 0%, #fff4f4 100%);
+      color: #7b2b2b;
+    }
+
+    .action-btn.exit-btn:hover {
+      border-color: #d4aaaa;
+      background: #fdeeee;
+    }
+
+    .action-btn.exit-btn:focus-visible {
+      box-shadow: 0 0 0 3px rgba(181, 59, 59, 0.24);
+    }
+
+    .top-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .top-actions .action-btn {
+      min-width: 132px;
+    }
+
+    .is-hidden {
+      display: none !important;
+    }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(300px, 34%) minmax(0, 66%);
+      gap: clamp(8px, 0.95vw, 12px);
+      align-items: stretch;
+      min-height: 0;
+      height: 100%;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      box-shadow: var(--panel-shadow);
+      min-height: 0;
+    }
+
+    .side-panel {
+      padding: clamp(10px, 1vw, 14px);
+      overflow: hidden;
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr);
+      gap: 8px;
+    }
+
+    .side-content {
+      min-height: 0;
+      overflow: auto;
+      overscroll-behavior: contain;
+      padding-right: 2px;
+    }
+
+    .side-title {
+      margin: 0;
+      font-size: 0.98rem;
+    }
+
+    .side-meta {
+      margin: 4px 0 10px;
+      color: var(--muted);
+      font-size: 0.83rem;
+    }
+
+    .pool {
+      min-height: 120px;
+      border: 2px dashed #bad0de;
+      border-radius: 12px;
+      padding: 9px;
+      display: flex;
+      flex-wrap: wrap;
+      align-content: flex-start;
+      gap: 6px;
+      background: linear-gradient(140deg, #fbfdff, #f4f8fc);
+    }
+
+    .pool.drag-over {
+      border-color: #72808d;
+      background: #f1f3f5;
+    }
+
+    .study-groups {
+      display: grid;
+      gap: 10px;
+    }
+
+    .study-group {
+      border: 1px solid #d5e1e8;
+      border-radius: 10px;
+      padding: 7px;
+      background: #fafdff;
+    }
+
+    .study-group h3 {
+      margin: 0 0 5px;
+      font-size: 0.8rem;
+      color: #36586d;
+      letter-spacing: 0.2px;
+      text-transform: uppercase;
+    }
+
+    .study-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: grid;
+      gap: 5px;
+    }
+
+    .study-term-btn {
+      width: 100%;
+      text-align: left;
+      border: 1px solid #c9d8e2;
+      background: #fff;
+      border-radius: 8px;
+      padding: 5px 7px;
+      color: #1f3445;
+      cursor: pointer;
+      font-size: 0.8rem;
+      line-height: 1.2;
+    }
+
+    .study-term-btn.active {
+      border-color: #c8862b;
+      background: #fff8ea;
+      box-shadow: 0 0 0 2px rgba(200, 134, 43, 0.22);
+    }
+
+    .model-panel {
+      min-width: 0;
+      padding: clamp(8px, 0.9vw, 14px);
+      overflow: hidden;
+      display: flex;
+      align-items: stretch;
+      justify-content: center;
+      background:
+        radial-gradient(circle at 10% 14%, rgba(229, 242, 255, 0.7) 0%, rgba(255, 255, 255, 0.3) 34%, transparent 52%),
+        linear-gradient(180deg, #ffffff 0%, #f7fbff 100%);
+    }
+
+    .model-surface {
+      width: 100%;
+      max-width: none;
+      max-height: 100%;
+      aspect-ratio: 6 / 5;
+      position: relative;
+      background-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAwIDEwMDAiIHN0eWxlPSJiYWNrZ3JvdW5kLWNvbG9yOiB3aGl0ZTsiPgogIDxkZWZzPgogICAgPCEtLSBTb2xpZCBhcnJvd2hlYWQgLS0+CiAgICA8bWFya2VyIGlkPSJhcnJvdyIgdmlld0JveD0iMCAwIDEwIDEwIiByZWZYPSI4IiByZWZZPSI1IiBtYXJrZXJXaWR0aD0iNiIgbWFya2VySGVpZ2h0PSI2IiBvcmllbnQ9ImF1dG8tc3RhcnQtcmV2ZXJzZSI+CiAgICAgIDxwYXRoIGQ9Ik0gMCAwIEwgMTAgNSBMIDAgMTAgeiIgZmlsbD0iYmxhY2siIC8+CiAgICA8L21hcmtlcj4KICAgIDwhLS0gVGhpY2tlciBzb2xpZCBhcnJvd2hlYWQgLS0+CiAgICA8bWFya2VyIGlkPSJhcnJvdy10aGljayIgdmlld0JveD0iMCAwIDEwIDEwIiByZWZYPSI4IiByZWZZPSI1IiBtYXJrZXJXaWR0aD0iNiIgbWFya2VySGVpZ2h0PSI2IiBvcmllbnQ9ImF1dG8tc3RhcnQtcmV2ZXJzZSI+CiAgICAgIDxwYXRoIGQ9Ik0gMCAwIEwgMTAgNSBMIDAgMTAgeiIgZmlsbD0iYmxhY2siIC8+CiAgICA8L21hcmtlcj4KICA8L2RlZnM+CgogIDxzdHlsZT4KICAgIHJlY3QgewogICAgICBmaWxsOiBub25lOwogICAgICBzdHJva2U6IGJsYWNrOwogICAgICBzdHJva2Utd2lkdGg6IDEuNTsKICAgIH0KICAgIHBhdGguc29saWQgewogICAgICBmaWxsOiBub25lOwogICAgICBzdHJva2U6IGJsYWNrOwogICAgICBzdHJva2Utd2lkdGg6IDM7CiAgICAgIG1hcmtlci1lbmQ6IHVybCgjYXJyb3cpOwogICAgfQogICAgcGF0aC50aGljayB7CiAgICAgIGZpbGw6IG5vbmU7CiAgICAgIHN0cm9rZTogYmxhY2s7CiAgICAgIHN0cm9rZS13aWR0aDogNTsKICAgICAgbWFya2VyLWVuZDogdXJsKCNhcnJvdy10aGljayk7CiAgICB9CiAgICBwYXRoLmRhc2hlZCB7CiAgICAgIGZpbGw6IG5vbmU7CiAgICAgIHN0cm9rZTogYmxhY2s7CiAgICAgIHN0cm9rZS13aWR0aDogNDsKICAgICAgc3Ryb2tlLWRhc2hhcnJheTogMTIgMTI7CiAgICAgIG1hcmtlci1lbmQ6IHVybCgjYXJyb3cpOwogICAgfQogIDwvc3R5bGU+CgogIDwhLS0gQk9YRVMgLS0+CiAgPCEtLSBUb3AgUm93IC0tPgogIDxyZWN0IHg9IjE4NSIgeT0iNzciIHdpZHRoPSIxNzAiIGhlaWdodD0iNjYiIC8+ICA8IS0tIFBhbGF2cmEgRmFsYWRhIC0tPgogIDxyZWN0IHg9Ijg0NSIgeT0iNzciIHdpZHRoPSIxNzAiIGhlaWdodD0iNjYiIC8+ICA8IS0tIFBhbGF2cmEgRXNjcml0YSAtLT4KCiAgPCEtLSBTZWNvbmQgUm93IC0tPgogIDxyZWN0IHg9IjE4NSIgeT0iMTk3IiB3aWR0aD0iMTcwIiBoZWlnaHQ9IjY2IiAvPiA8IS0tIEFuw6FsaXNlIEFjw7pzdGljYSAtLT4KICA8cmVjdCB4PSI4NDUiIHk9IjE5NyIgd2lkdGg9IjE3MCIgaGVpZ2h0PSI2NiIgLz4gPCEtLSBBbsOhbGlzZSBWaXN1YWwgLS0+CgogIDwhLS0gVGhpcmQgUm93IC0tPgogIDxyZWN0IHg9IjY1IiB5PSIzMTciIHdpZHRoPSIxNzAiIGhlaWdodD0iNjYiIC8+ICA8IS0tIENBLUYgLS0+CiAgPHJlY3QgeD0iMzA1IiB5PSIzMTciIHdpZHRoPSIxNzAiIGhlaWdodD0iNjYiIC8+IDwhLS0gTEZFIC0tPgogIDxyZWN0IHg9IjcyNSIgeT0iMzE3IiB3aWR0aD0iMTcwIiBoZWlnaHQ9IjY2IiAvPiA8IS0tIExPRSAtLT4KICA8cmVjdCB4PSI5NjUiIHk9IjMxNyIgd2lkdGg9IjE3MCIgaGVpZ2h0PSI2NiIgLz4gPCEtLSBDRy1GIC0tPgoKICA8IS0tIEZvdXJ0aCBSb3cgLS0+CiAgPHJlY3QgeD0iNDkzIiB5PSI0MTYiIHdpZHRoPSIyMTQiIGhlaWdodD0iODgiIC8+IDwhLS0gU2lzdGVtYSBTZW3Dom50aWNvIC0tPgoKICA8IS0tIEZpZnRoIFJvdyAtLT4KICA8cmVjdCB4PSIzMDUiIHk9IjU5NyIgd2lkdGg9IjE3MCIgaGVpZ2h0PSI2NiIgLz4gPCEtLSBMRlMgLS0+CiAgPHJlY3QgeD0iNzI1IiB5PSI1OTciIHdpZHRoPSIxNzAiIGhlaWdodD0iNjYiIC8+IDwhLS0gTE9TIC0tPgoKICA8IS0tIFNpeHRoIFJvdyAtLT4KICA8cmVjdCB4PSIyMTMiIHk9Ijc1NyIgd2lkdGg9IjIxNCIgaGVpZ2h0PSI2NiIgLz4gPCEtLSBCdWZmZXIgRm9uw6ltaWNvIC0tPgogIDxyZWN0IHg9IjUxNSIgeT0iNzU3IiB3aWR0aD0iMTcwIiBoZWlnaHQ9IjY2IiAvPiA8IS0tIENvbnZlcnPDo28gRm9uZW1hLUdyYWZlbWEgLS0+CiAgPHJlY3QgeD0iNzczIiB5PSI3NTciIHdpZHRoPSIyMTQiIGhlaWdodD0iNjYiIC8+IDwhLS0gQnVmZmVyIEdyYWbDqW1pY28gLS0+CgogIDwhLS0gU2V2ZW50aCBSb3cgLS0+CiAgPHJlY3QgeD0iMTg1IiB5PSI4OTciIHdpZHRoPSIxNzAiIGhlaWdodD0iNjYiIC8+IDwhLS0gRmFsYSAtLT4KICA8cmVjdCB4PSI4NDUiIHk9Ijg5NyIgd2lkdGg9IjE3MCIgaGVpZ2h0PSI2NiIgLz4gPCEtLSBFc2NyaXRhIC0tPgoKCiAgPCEtLSBBUlJPV1MgLS0+CgogIDwhLS0gQ29sdW1uIDIgKExlZnQgSW5uZXIpIC0tPgogIDxwYXRoIGNsYXNzPSJzb2xpZCIgZD0iTSAyNzAgMTQwIEwgMjcwIDE5NiIgLz4gPCEtLSBQRiB0byBBQSAtLT4KICA8cGF0aCBjbGFzcz0ic29saWQiIGQ9Ik0gMjMwIDI2MCBMIDE1MCAzMTYiIC8+IDwhLS0gQUEgdG8gQ0EtRiAtLT4KICA8cGF0aCBjbGFzcz0ic29saWQiIGQ9Ik0gMzEwIDI2MCBMIDM5MCAzMTYiIC8+IDwhLS0gQUEgdG8gTEZFIC0tPgoKICA8IS0tIENvbHVtbiA2IChSaWdodCBJbm5lcikgLS0+CiAgPHBhdGggY2xhc3M9InNvbGlkIiBkPSJNIDkzMCAxNDAgTCA5MzAgMTk2IiAvPiA8IS0tIFBFIHRvIEFWIC0tPgogIDxwYXRoIGNsYXNzPSJzb2xpZCIgZD0iTSA4OTAgMjYwIEwgODEwIDMxNiIgLz4gPCEtLSBBViB0byBMT0UgLS0+CiAgPHBhdGggY2xhc3M9InNvbGlkIiBkPSJNIDk3MCAyNjAgTCAxMDUwIDMxNiIgLz4gPCEtLSBBViB0byBDRy1GIC0tPgoKICA8IS0tIENlbnRlciBDcm9zc2luZ3MgLS0+CiAgPHBhdGggY2xhc3M9InRoaWNrIiBkPSJNIDQzMCAzODAgTCA1MjAgNDIwIiAvPiA8IS0tIExGRSB0byBTUyAtLT4KICA8cGF0aCBjbGFzcz0idGhpY2siIGQ9Ik0gNzcwIDM4MCBMIDY4MCA0MjAiIC8+IDwhLS0gTE9FIHRvIFNTIC0tPgogIAogIDxwYXRoIGNsYXNzPSJ0aGljayIgZD0iTSA1MjAgNTAwIEwgNDMwIDU5NiIgLz4gPCEtLSBTUyB0byBMRlMgLS0+CiAgPHBhdGggY2xhc3M9InRoaWNrIiBkPSJNIDY4MCA1MDAgTCA3NzAgNTk2IiAvPiA8IS0tIFNTIHRvIExPUyAtLT4KCiAgPHBhdGggY2xhc3M9InNvbGlkIiBkPSJNIDM5MCAzODAgTCAzOTAgNTk2IiAvPiA8IS0tIExGRSB0byBMRlMgLS0+CiAgPHBhdGggY2xhc3M9InNvbGlkIiBkPSJNIDgxMCAzODAgTCA4MTAgNTk2IiAvPiA8IS0tIExPRSB0byBMT1MgLS0+CgogIDxwYXRoIGNsYXNzPSJ0aGljayIgZD0iTSA0NzAgNjMwIEwgNzI2IDYzMCIgLz4gPCEtLSBMRlMgdG8gTE9TIChIb3Jpem9udGFsIGNyb3NzLW1vZGFsKSAtLT4KCiAgPCEtLSBMb3dlciBvdXRwdXRzIHRvIEJ1ZmZlcnMgLS0+CiAgPCEtLSBGcm9tIENBLUYgLS0+CiAgPHBhdGggY2xhc3M9InNvbGlkIiBkPSJNIDE1MCAzODAgTCAxNTAgNzEwIEwgMjUwIDcxMCBMIDI1MCA3NTYiIC8+IAogIDwhLS0gRnJvbSBDRy1GIChMb25nIExpbmUgaG9yaXpvbnRhbGx5IGFjcm9zcykgLS0+CiAgPHBhdGggY2xhc3M9InNvbGlkIiBkPSJNIDEwNTAgMzgwIEwgMTA1MCA2OTAgTCAzMzAgNjkwIEwgMzMwIDc1NiIgLz4gCiAgPCEtLSBGcm9tIExGUyBzdHJhaWdodCBkb3duIC0tPgogIDxwYXRoIGNsYXNzPSJ0aGljayIgZD0iTSAzOTAgNjYwIEwgMzkwIDc1NiIgLz4gCgogIDwhLS0gRnJvbSBMT1Mgc3RyYWlnaHQgZG93biB0byBCdWZmZXIgRyAtLT4KICA8cGF0aCBjbGFzcz0idGhpY2siIGQ9Ik0gODEwIDY2MCBMIDgxMCA3NTYiIC8+CgogIDwhLS0gQmV0d2VlbiBCdWZmZXJzIChDb252ZXJzw6NvKSAtLT4KICA8cGF0aCBjbGFzcz0idGhpY2siIGQ9Ik0gNDIwIDc5MCBMIDUxNiA3OTAiIC8+IDwhLS0gQnVmZkYgdG8gQ0ZHIC0tPgogIDxwYXRoIGNsYXNzPSJ0aGljayIgZD0iTSA2ODAgNzkwIEwgNzc2IDc5MCIgLz4gPCEtLSBDRkcgdG8gQnVmZkcgLS0+CgogIDwhLS0gRnJvbSBCdWZmZXJzIHRvIE91dHB1dHMgLS0+CiAgPHBhdGggY2xhc3M9InNvbGlkIiBkPSJNIDI3MCA4MjAgTCAyNzAgODk2IiAvPiA8IS0tIEJ1ZmZGIHRvIEZhbGEgLS0+CiAgPHBhdGggY2xhc3M9InNvbGlkIiBkPSJNIDkzMCA4MjAgTCA5MzAgODk2IiAvPiA8IS0tIEJ1ZmZHIHRvIEVzY3JpdGEgLS0+CgoKICA8IS0tIERBU0hFRCBGRUVEQkFDSyBMSU5FUyAtLT4KICA8cGF0aCBjbGFzcz0iZGFzaGVkIiBkPSJNIDE5MCA5MzAgTCAxMCA5MzAgTCAxMCAxMTAgTCAxODYgMTEwIiAvPiA8IS0tIEZhbGEgdG8gUEYgLS0+CiAgPHBhdGggY2xhc3M9ImRhc2hlZCIgZD0iTSAyMjAgNzkwIEwgNDAgNzkwIEwgNDAgMjMwIEwgMTg2IDIzMCIgLz4gPCEtLSBCdWZmRiB0byBBQSAtLT4KICAKICA8cGF0aCBjbGFzcz0iZGFzaGVkIiBkPSJNIDEwMTAgOTMwIEwgMTE1MCA5MzAgTCAxMTUwIDExMCBMIDEwMTQgMTEwIiAvPiA8IS0tIEVzY3JpdGEgdG8gUEUgLS0+Cgo8L3N2Zz4K");
+      background-repeat: no-repeat;
+      background-size: contain;
+      background-position: center;
+      border-radius: 14px;
+      border: 1px solid #d5e1ea;
+      background-color: #fff;
+      box-shadow: inset 0 0 0 1px rgba(213, 225, 234, 0.45);
+      flex: 0 0 auto;
+    }
+
+    .drop-slot {
+      position: absolute;
+      border: 5px dashed #adbbc7;
+      border-radius: 9px;
+      background: var(--slot-empty);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3px;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .drop-slot.drag-over {
+      border-color: #7f8892;
+      background-color: #f1f3f5;
+    }
+
+    .drop-slot::after {
+      content: "";
+      position: absolute;
+      inset: 2px;
+      border-radius: 8px;
+      pointer-events: none;
+      border: 3px dashed rgba(86, 94, 105, 0.35);
+    }
+
+    .study-slot {
+      border: 0 !important;
+      background: transparent !important;
+    }
+
+    .study-slot::after {
+      border: 0 !important;
+    }
+
+    .study-slot.is-muted {
+      opacity: 0.42;
+    }
+
+    .study-slot.is-highlight {
+      box-shadow: inset 0 0 0 7px rgba(200, 134, 43, 0.48);
+    }
+
+    .term-chip {
+      width: 100%;
+      border: 1px solid #80a5be;
+      background: linear-gradient(180deg, #ffffff 0%, #f0f7fc 100%);
+      border-radius: 8px;
+      padding: 4px 6px;
+      text-align: center;
+      color: #1b3143;
+      font-size: clamp(0.66rem, 0.63vw, 0.78rem);
+      line-height: 1.18;
+      cursor: grab;
+      user-select: none;
+      box-shadow: 0 3px 8px rgba(25, 56, 82, 0.09);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 30px;
+    }
+
+    .model-surface .term-chip {
+      height: 100%;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      white-space: normal;
+      overflow-wrap: break-word;
+      word-break: normal;
+      hyphens: auto;
+      text-wrap: balance;
+      line-height: 1.2;
+      padding: 2px 3px;
+      overflow: visible;
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+      box-shadow: none;
+      color: #10283b;
+    }
+
+    .pool .term-chip {
+      width: auto;
+      max-width: 100%;
+      padding-inline: 9px;
+      min-height: 28px;
+      font-size: 0.76rem;
+      text-wrap: balance;
+    }
+
+    .term-chip:active {
+      cursor: grabbing;
+    }
+
+    .term-chip.selected {
+      outline: 3px solid var(--attention);
+      outline-offset: 1px;
+    }
+
+    .term-chip.study-chip {
+      cursor: pointer;
+      border-color: #6f96af;
+      background: linear-gradient(180deg, #ffffff 0%, #edf6fd 100%);
+      font-weight: 600;
+      font-size: clamp(0.66rem, 0.64vw, 0.8rem);
+      box-shadow: 0 2px 7px rgba(17, 55, 89, 0.08);
+    }
+
+    .model-surface .term-chip.study-chip {
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+      box-shadow: none;
+      cursor: pointer;
+    }
+
+    @media (max-width: 1560px) {
+      .workspace {
+        grid-template-columns: minmax(280px, 35%) minmax(0, 65%);
+      }
+
+      .tab-subtitle {
+        display: none;
+      }
+
+      .tab {
+        min-height: 34px;
+      }
+    }
+
+    @media (max-width: 1320px) {
+      .workspace {
+        grid-template-columns: minmax(260px, 37%) minmax(0, 63%);
+      }
+
+      .tabs {
+        grid-template-columns: 1fr;
+      }
+
+      .top-actions .action-btn {
+        min-width: 118px;
+      }
+
+      .hint {
+        display: none;
+      }
+    }
+
+    @media (max-width: 1080px) {
+      .header {
+        padding: 8px;
+      }
+
+      .header-top {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+      }
+
+      .header-rail {
+        width: 100%;
+        justify-content: space-between;
+      }
+
+      .state-pills {
+        justify-content: flex-start;
+      }
+
+      .top-actions {
+        width: 100%;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .top-actions .action-btn {
+        width: 100%;
+        min-width: 0;
+      }
+
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+
+      .model-panel {
+        min-height: 56vh;
+      }
+    }
+
+    @media (max-width: 760px) {
+      .mode-switch {
+        grid-template-columns: 1fr;
+      }
+
+      .top-actions {
+        grid-template-columns: 1fr;
+      }
+
+      .clinico-actions {
+        grid-template-columns: 1fr;
+      }
+
+      .app-attribution {
+        font-size: 0.5rem;
+      }
+    }
+
+    @media (max-height: 860px) {
+      .header {
+        min-height: 58px;
+        padding: 6px 8px;
+      }
+
+      .control-block {
+        padding: 5px 6px;
+      }
+
+      .tab {
+        min-height: 32px;
+      }
+    }
+    /* CLINICAL MODE STYLES */
+    body[data-mode="clinico"] {
+      --accent: #008060;
+      --accent-strong: #005a43;
+      --accent-soft: #e6f6f2;
+      --accent-outline: rgba(0, 128, 96, 0.24);
+    }
+    
+    .clinico-card {
+      background: #fff;
+      border: 1px solid #dcdce6;
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+    }
+
+    .clinico-sintomas {
+      font-size: 0.85rem;
+      line-height: 1.4;
+      color: #3b454e;
+      background: #fdfdfd;
+      padding: 10px;
+      border-left: 3px solid #008060;
+      border-radius: 4px;
+      margin: 8px 0;
+    }
+
+    .fase-badge {
+      display: inline-block;
+      font-size: 0.65rem;
+      text-transform: uppercase;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      background: #e9ecef;
+      color: #495057;
+      padding: 3px 6px;
+      border-radius: 4px;
+      margin-bottom: 8px;
+    }
+
+    .fase-badge.active {
+      background: #008060;
+      color: #fff;
+    }
+
+    .clinico-feedback {
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 8px 10px;
+      border-radius: 6px;
+      margin: 8px 0;
+      display: none;
+      line-height: 1.3;
+    }
+
+    .clinico-feedback.error {
+      display: block;
+      background: #fdf0f0;
+      border: 1px solid #fad3d3;
+      color: #c92a2a;
+    }
+
+    .clinico-feedback.success {
+      display: block;
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      color: #166534;
+    }
+    
+    .clinico-btn {
+      width: 100%;
+      background: #008060;
+      color: white;
+      border: none;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 8px;
+      transition: background 0.2s;
+    }
+    
+    .clinico-btn:hover {
+      background: #005a43;
+    }
+
+    .clinico-btn:disabled {
+      background: #ced4da;
+      cursor: not-allowed;
+    }
+
+    .clinico-btn.secondary {
+      background: #eef4fa;
+      color: #21435f;
+      border: 1px solid #bfd2e2;
+    }
+
+    .clinico-btn.secondary:hover {
+      background: #e2edf8;
+    }
+
+    .clinico-actions {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 10px;
+    }
+    
+    .rehab-list {
+      display: grid;
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .rehab-option {
+      background: #fff;
+      border: 1px solid #ced4da;
+      padding: 8px 10px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      text-align: left;
+      line-height: 1.3;
+      transition: all 0.2s;
+    }
+
+    .rehab-option.selected {
+      border-color: #008060;
+      background: #e6f6f2;
+      font-weight: 600;
+    }
+
+    .slot-clinico {
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .slot-clinico:hover {
+      box-shadow: inset 0 0 0 5px rgba(0, 128, 96, 0.45);
+    }
+
+    .slot-clinico.selected {
+      box-shadow: inset 0 0 0 7px rgba(0, 128, 96, 0.62);
+    }
+
+    .drop-slot.success {
+      box-shadow: inset 0 0 0 7px rgba(43, 138, 62, 0.62);
+    }
+
+    .app-attribution {
+      position: fixed;
+      right: 10px;
+      bottom: 8px;
+      z-index: 30;
+      max-width: min(24ch, calc(100vw - 16px));
+      font-size: 0.54rem;
+      color: #6d7f8f;
+      background: rgba(255, 255, 255, 0.55);
+      border: 1px solid rgba(173, 191, 206, 0.5);
+      border-radius: 999px;
+      padding: 2px 8px;
+      backdrop-filter: blur(2px);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <section class="header" id="header">
+      <div class="header-top">
+        <div class="header-brand">
+          <p class="eyebrow">Neurocognitive Model</p>
+          <h1 class="title" id="pageTitle"></h1>
+          <p class="hint" id="pageHint"></p>
+        </div>
+        <div class="header-rail">
+          <div class="state-pills" aria-live="polite">
+            <span class="state-pill" id="modePill"></span>
+            <span class="state-pill" id="tabPill"></span>
+          </div>
+          <div class="top-actions">
+            <button class="action-btn" id="fullscreenBtn" type="button">Full Screen</button>
+            <button class="action-btn" id="shuffleBtn" type="button">Clear and Shuffle</button>
+            <button class="action-btn exit-btn" id="exitBtn" type="button" aria-label="Exit application">Exit</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="workspace" id="workspace">
+      <aside class="panel side-panel">
+        <div class="side-controls">
+          <div class="controls-grid">
+            <div class="control-block mode-block">
+              <p class="control-label">Interaction Mode</p>
+              <div class="mode-switch" id="modeSwitch"></div>
+            </div>
+            <div class="control-block">
+              <p class="control-label">Model View</p>
+              <div class="tabs" id="tabs"></div>
+            </div>
+            <div class="control-block">
+              <p class="control-label">Study Filter</p>
+              <div class="study-filters" id="studyFilters"></div>
+            </div>
+          </div>
+        </div>
+        <div class="side-content">
+          <h2 class="side-title" id="sideTitle"></h2>
+          <p class="side-meta" id="sideMeta"></p>
+          <div id="sideBody"></div>
+        </div>
+      </aside>
+
+      <section class="panel model-panel" id="modelPanel">
+        <div class="model-surface" id="modelSurface" aria-label="Model"></div>
+      </section>
+    </section>
+  </main>
+  <footer class="app-attribution">
+    (C) LSC, 2026
+  </footer>
+
+  <script>
+    const SLOT_DEFS = [
+      { id: "top_left", x: 185, y: 77, w: 170, h: 66 },
+      { id: "top_right", x: 845, y: 77, w: 170, h: 66 },
+      { id: "mid_left_1", x: 185, y: 197, w: 170, h: 66 },
+      { id: "mid_right_1", x: 845, y: 197, w: 170, h: 66 },
+      { id: "mid_left_2_outer", x: 65, y: 317, w: 170, h: 66 },
+      { id: "mid_left_2_inner", x: 305, y: 317, w: 170, h: 66 },
+      { id: "mid_right_2_inner", x: 725, y: 317, w: 170, h: 66 },
+      { id: "mid_right_2_outer", x: 965, y: 317, w: 170, h: 66 },
+      { id: "center", x: 493, y: 416, w: 214, h: 88 },
+      { id: "low_left", x: 305, y: 597, w: 170, h: 66 },
+      { id: "low_right", x: 725, y: 597, w: 170, h: 66 },
+      { id: "bottom_left", x: 213, y: 757, w: 214, h: 66 },
+      { id: "bottom_center", x: 515, y: 757, w: 170, h: 66 },
+      { id: "bottom_right", x: 773, y: 757, w: 214, h: 66 },
+      { id: "final_left", x: 185, y: 897, w: 170, h: 66 },
+      { id: "final_right", x: 845, y: 897, w: 170, h: 66 }
+    ];
+
+    const STUDY_GROUPS = [
+      {
+        id: "entradas",
+        label: "Inputs",
+        slotIds: ["top_left", "top_right", "mid_left_1", "mid_right_1"]
+      },
+      {
+        id: "processamento",
+        label: "Processing",
+        slotIds: ["mid_left_2_outer", "mid_left_2_inner", "mid_right_2_inner", "mid_right_2_outer", "center", "low_left", "low_right"]
+      },
+      {
+        id: "saida",
+        label: "Outputs",
+        slotIds: ["bottom_left", "bottom_center", "bottom_right", "final_left", "final_right"]
+      }
+    ];
+
+    const STUDY_FOCUSES = {
+      all: {
+        label: "Full",
+        slotIds: null
+      },
+      entradas: {
+        label: "Inputs",
+        slotIds: STUDY_GROUPS[0].slotIds
+      },
+      processamento: {
+        label: "Processing",
+        slotIds: STUDY_GROUPS[1].slotIds
+      },
+      saida: {
+        label: "Outputs",
+        slotIds: STUDY_GROUPS[2].slotIds
+      }
+    };
+
+    const MODE_COPY = {
+      estudo: {
+        title: "Study Mode",
+        hint: "Pre-filled model for visual consolidation. Switch between General, Disorders, and Tasks/Rehabilitation."
+      },
+      teste: {
+        title: "Test Mode",
+        hint: "Empty model for active-recall training. Drag terms to the correct location in any view."
+      },
+      clinico: {
+        title: "Clinical Diagnosis",
+        hint: "Assume the clinician role. Analyze patient symptoms and identify lesion site, disorder, and rehabilitation plan in a gamified workflow."
+      }
+    };
+
+    const MODELS = {
+      geral: {
+        label: "General",
+        subtitle: "Core architecture",
+        termsBySlot: {
+          top_left: "Spoken Word",
+          top_right: "Written Word",
+          mid_left_1: "Auditory Analysis",
+          mid_right_1: "Visual Analysis",
+          mid_left_2_outer: "Auditory-Phonological Conversion",
+          mid_left_2_inner: "Phonological Input Lexicon",
+          mid_right_2_inner: "Orthographic Input Lexicon",
+          mid_right_2_outer: "Grapheme-to-Phoneme Conversion",
+          center: "Semantic System",
+          low_left: "Phonological Output Lexicon",
+          low_right: "Orthographic Output Lexicon",
+          bottom_left: "Phonemic Buffer",
+          bottom_center: "Phoneme-to-Grapheme Conversion",
+          bottom_right: "Graphemic Buffer",
+          final_left: "Speech",
+          final_right: "Writing"
+        }
+      },
+      patologias: {
+        label: "Disorders",
+        subtitle: "Deficit map",
+        termsBySlot: {
+          top_left: "Spoken Word",
+          top_right: "Written Word",
+          mid_left_1: "Word Sound Deafness",
+          mid_right_1: "Pure Alexia",
+          mid_left_2_outer: "Phonological Agnosia",
+          mid_left_2_inner: "Word-Form Deafness",
+          mid_right_2_inner: "Surface Dyslexia",
+          mid_right_2_outer: "Phonological Dyslexia",
+          center: "Semantic Aphasia",
+          low_left: "Anomia",
+          low_right: "Surface Dysgraphia",
+          bottom_left: "Phonemic Anomia",
+          bottom_center: "Phonological Dysgraphia",
+          bottom_right: "Graphemic Dysgraphia",
+          final_left: "Speech",
+          final_right: "Writing"
+        }
+      },
+      reabilitacao: {
+        label: "Tasks/Rehabilitation",
+        subtitle: "Clinical intervention",
+        termsBySlot: {
+          top_left: "Spoken Word",
+          top_right: "Written Word",
+          mid_left_1: "Phoneme Discrimination",
+          mid_right_1: "Letter Discrimination",
+          mid_left_2_outer: "Pseudoword Repetition",
+          mid_left_2_inner: "Phonological Lexical Decision",
+          mid_right_2_inner: "Orthographic Lexical Decision",
+          mid_right_2_outer: "Pseudoword Reading",
+          center: "Semantic Categorization",
+          low_left: "Naming",
+          low_right: "Irregular-Word Dictation",
+          bottom_left: "Phoneme Selection",
+          bottom_center: "Pseudoword Dictation",
+          bottom_right: "Grapheme Dictation",
+          final_left: "Speech",
+          final_right: "Writing"
+        }
+      }
+    };
+
+    const MODULO_TO_SLOT = {
+      "Auditory Analysis": ["mid_left_1"],
+      "Visual Analysis": ["mid_right_1"],
+      "Phonological Input Lexicon": ["mid_left_2_inner"],
+      "Orthographic Input Lexicon": ["mid_right_2_inner"],
+      "Whole-Word Recognition Route (Orthographic Lexicon)": ["mid_right_2_inner"],
+      "Auditory-Phonological Conversion": ["mid_left_2_outer"],
+      "Grapheme-to-Phoneme Conversion": ["mid_right_2_outer"],
+      "Grapheme-to-Phoneme Conversion (Non-Lexical Route)": ["mid_right_2_outer"],
+      "Semantic System": ["center"],
+      "Phonological Output Lexicon": ["low_left"],
+      "Orthographic Output Lexicon": ["low_right"],
+      "Phonemic Buffer": ["bottom_left"],
+      "Phonemic Buffer / Phoneme Selection": ["bottom_left"],
+      "Phoneme-to-Grapheme Conversion": ["bottom_center"],
+      "Phoneme-to-Grapheme Conversion (Phonological Writing Route)": ["bottom_center"],
+      "Graphemic Buffer": ["bottom_right"],
+      "Speech": ["final_left"],
+      "Writing": ["final_right"]
+    };
+
+    const CASOS_CLINICOS = [
+  {
+    "modulos_vias_afetados": [
+      "Auditory Analysis",
+      "Phonological Input Lexicon"
+    ],
+    "perturbacoes": "Word Sound Deafness / Word-Form Deafness",
+    "sintomas_linguisticos": "The patient shows extreme difficulty discriminating speech sounds and recognizing spoken words, although peripheral hearing may remain intact. There is a breakdown at the spoken-language input stage.",
+    "exemplos_tarefas_reabilitacao": [
+      {
+        "tarefa": "Phoneme Discrimination",
+        "instrucoes_clinicas": "Present minimal pairs of words or syllables orally (e.g., pato/bato; faca/vaca). Ask the patient to indicate whether the sounds are 'same' or 'different'. Clinical tip: cover your mouth with a sheet of paper or stand behind the patient to ensure they are not relying on lip-reading to compensate for the auditory deficit."
+      },
+      {
+        "tarefa": "Phonological Lexical Decision",
+        "instrucoes_clinicas": "Say aloud a mixed list of real words and pseudowords (invented words that follow language phonotactics, e.g., 'plastro'). The patient should answer only 'Yes' (real word) or 'No'. This trains recognition in the phonological input lexicon."
+      }
+    ]
+  },
+  {
+    "modulos_vias_afetados": [
+      "Semantic System"
+    ],
+    "perturbacoes": "Semantic Aphasia",
+    "sintomas_linguisticos": "Difficulty accessing word meaning in both comprehension and production. The patient may read or repeat words without understanding their concept.",
+    "exemplos_tarefas_reabilitacao": [
+      {
+        "tarefa": "Semantic Categorization",
+        "instrucoes_clinicas": "Provide a set of cards with images or written words. Ask the patient to group them by category (e.g., 'separate tools from animals'). To increase difficulty, ask the patient to find the 'odd one out' in a semantically related list (e.g., apple, banana, pear, lettuce)."
+      }
+    ]
+  },
+  {
+    "modulos_vias_afetados": [
+      "Phonological Output Lexicon"
+    ],
+    "perturbacoes": "Anomia",
+    "sintomas_linguisticos": "Difficulty retrieving target words during spontaneous speech (tip-of-the-tongue phenomenon), despite preserved semantic knowledge.",
+    "exemplos_tarefas_reabilitacao": [
+      {
+        "tarefa": "Naming",
+        "instrucoes_clinicas": "Use visual confrontation naming. Show pictures of everyday objects and ask the patient to name them. If blocked, provide hierarchical cues: first a semantic cue ('Used to cut meat'), followed by a phonemic cue ('It starts with kn...'). Positively reinforce any successful retrieval."
+      }
+    ]
+  },
+  {
+    "modulos_vias_afetados": [
+      "Visual Analysis",
+      "Whole-Word Recognition Route (Orthographic Lexicon)"
+    ],
+    "perturbacoes": "Pure Alexia / Surface Dyslexia",
+    "sintomas_linguisticos": "Difficulty in visual word processing or in reading irregular words (which do not follow standard grapheme-to-phoneme correspondences). Reading becomes slow, often letter-by-letter.",
+    "exemplos_tarefas_reabilitacao": [
+      {
+        "tarefa": "Letter Discrimination",
+        "instrucoes_clinicas": "Present pairs of visually similar letters (e.g., p/q, b/d, m/n) printed on cards. Ask the patient to point out whether they are the same or different. Increase complexity gradually using different typefaces (cursive vs. print) or letters embedded within long words."
+      },
+      {
+        "tarefa": "Orthographic Lexical Decision",
+        "instrucoes_clinicas": "Present a written list mixing real words (especially irregular words) and pseudowords with word-like spelling (e.g., 'taxi' vs 'tacsi'). The patient should underline or point only to items that truly exist in the dictionary."
+      }
+    ]
+  },
+  {
+    "modulos_vias_afetados": [
+      "Grapheme-to-Phoneme Conversion (Non-Lexical Route)"
+    ],
+    "perturbacoes": "Phonological Dyslexia",
+    "sintomas_linguisticos": "Inability or marked difficulty reading pseudowords (invented words) or unfamiliar words because the direct conversion route is impaired.",
+    "exemplos_tarefas_reabilitacao": [
+      {
+        "tarefa": "Pseudoword Reading",
+        "instrucoes_clinicas": "Create a list of nonwords (pseudowords) organized by syllabic complexity (CV, CVC, CCV, etc.). Ask the patient to read them aloud. The focus is not speed, but conversion accuracy from each letter to its corresponding sound, forcing the sublexical route."
+      }
+    ]
+  },
+  {
+    "modulos_vias_afetados": [
+      "Phoneme-to-Grapheme Conversion (Phonological Writing Route)"
+    ],
+    "perturbacoes": "Phonological Dysgraphia",
+    "sintomas_linguisticos": "Difficulty writing unfamiliar words or pseudowords to dictation due to failure in converting sounds into written symbols.",
+    "exemplos_tarefas_reabilitacao": [
+      {
+        "tarefa": "Pseudoword Dictation",
+        "instrucoes_clinicas": "Dictate meaningless syllables or pseudowords slowly (e.g., 'mipo', 'crafe') and ask the patient to write them. If there is difficulty, segment the word together ('First sound: mmm... which letter makes this sound?'). Reinforce the orthographic attempt, even when letter form is shaky."
+      }
+    ]
+  },
+  {
+    "modulos_vias_afetados": [
+      "Orthographic Output Lexicon"
+    ],
+    "perturbacoes": "Surface Dysgraphia",
+    "sintomas_linguisticos": "Difficulty writing irregular words correctly, with a tendency toward phonologically plausible spellings (e.g., writing 'nite' instead of 'night').",
+    "exemplos_tarefas_reabilitacao": [
+      {
+        "tarefa": "Irregular-Word Dictation",
+        "instrucoes_clinicas": "Prepare in advance a list of irregular words that are not spelled exactly as they sound (e.g., 'night', 'yacht', 'colonel'). Dictate them in sentence context ('The old yacht is expensive. Write yacht.'). Correct errors immediately by showing the card with the correct spelling and asking the patient to copy it three times."
+      }
+    ]
+  },
+  {
+    "modulos_vias_afetados": [
+      "Phonemic Buffer / Phoneme Selection"
+    ],
+    "perturbacoes": "Phonemic Anomia",
+    "sintomas_linguisticos": "Errors in sound selection or ordering during speech, resulting in phoneme substitutions or phonemic paraphasias.",
+    "exemplos_tarefas_reabilitacao": [
+      {
+        "tarefa": "Phoneme Selection",
+        "instrucoes_clinicas": "Provide phonemic-awareness tasks. Say a word and ask, 'What is the first sound in BALL?' or 'What remains of CAT if we remove /k/?'. You can also present three pictures and ask, 'Which one starts with /p/?'. The goal is to isolate and mentally manipulate sound units."
+      }
+    ]
+  },
+  {
+    "modulos_vias_afetados": [
+      "Graphemic Buffer"
+    ],
+    "perturbacoes": "Graphemic Dysgraphia",
+    "sintomas_linguisticos": "Spelling-level writing errors with letter omissions, substitutions, or transpositions, affecting the final execution of written words.",
+    "exemplos_tarefas_reabilitacao": [
+      {
+        "tarefa": "Grapheme Dictation",
+        "instrucoes_clinicas": "Train maintenance in graphemic working memory. Dictate isolated letters randomly (not in alphabetical order) and ask the patient to write them. Once mastered, move to oral spelling: the clinician dictates the word letter-by-letter (D-O-O-R), and the patient must retain the sequence in the graphemic buffer before writing it on paper."
+      }
+    ]
+  }
+];
+
+    const state = {
+      currentMode: "estudo",
+      currentTab: "geral",
+      currentFocus: "all",
+      byTab: {},
+      highlightSlotByTab: {},
+      clinico: {
+        activeCaseIndex: 0,
+        phase: 1, // 1: Lesion Mapping, 2: Diagnosis, 3: Rehab
+        cases: [], // Randomized cases
+        score: 0,
+        selectedSlotsForPhase1: new Set(),
+        errorMsg: null,
+        successMsg: null,
+        rehabOptions: [], // Current options for phase 3
+        revealedPhase: null
+      }
+    };
+
+    const appEl = document.querySelector(".app");
+    const headerEl = document.getElementById("header");
+    const workspaceEl = document.getElementById("workspace");
+    const pageTitleEl = document.getElementById("pageTitle");
+    const pageHintEl = document.getElementById("pageHint");
+    const modePillEl = document.getElementById("modePill");
+    const tabPillEl = document.getElementById("tabPill");
+    const modeSwitchEl = document.getElementById("modeSwitch");
+    const tabsEl = document.getElementById("tabs");
+    const studyFiltersEl = document.getElementById("studyFilters");
+    const fullscreenBtn = document.getElementById("fullscreenBtn");
+    const shuffleBtn = document.getElementById("shuffleBtn");
+    const exitBtn = document.getElementById("exitBtn");
+
+    const sideTitleEl = document.getElementById("sideTitle");
+    const sideMetaEl = document.getElementById("sideMeta");
+    const sideBodyEl = document.getElementById("sideBody");
+    const modelPanelEl = document.getElementById("modelPanel");
+    const modelSurfaceEl = document.getElementById("modelSurface");
+    const MODE_RATIO = 6 / 5;
+    const STORAGE_KEY = "neurocognitive-model.progress.v1";
+    const STORAGE_VERSION = 1;
+    const TAB_KEYS = Object.keys(MODELS);
+    const MODE_KEYS = ["estudo", "teste", "clinico"];
+    const SLOT_ID_SET = new Set(SLOT_DEFS.map((slot) => slot.id));
+    const FOCUS_ID_SET = new Set(Object.keys(STUDY_FOCUSES));
+    const CLINICO_DIAGNOSES = new Set(CASOS_CLINICOS.map((item) => item.perturbacoes));
+    const CASE_TO_INDEX = new Map();
+    const REHAB_TASK_TO_KEY = new Map();
+    const REHAB_KEY_TO_TASK = new Map();
+    let persistTimeoutId = null;
+
+    CASOS_CLINICOS.forEach((caseData, caseIndex) => {
+      CASE_TO_INDEX.set(caseData, caseIndex);
+      caseData.exemplos_tarefas_reabilitacao.forEach((task, taskIndex) => {
+        const key = `${caseIndex}:${taskIndex}`;
+        REHAB_TASK_TO_KEY.set(task, key);
+        REHAB_KEY_TO_TASK.set(key, task);
+      });
+    });
+
+    function normalizeTabProgress(tabKey, rawTabState) {
+      const termIds = Object.keys(MODELS[tabKey].termsBySlot);
+      const validTermIds = new Set(termIds);
+      const placements = createEmptyPlacements();
+      const usedTermIds = new Set();
+      const rawPlacements = rawTabState && typeof rawTabState === "object" ? rawTabState.placements : null;
+
+      SLOT_DEFS.forEach((slot) => {
+        const rawTermId = rawPlacements && typeof rawPlacements === "object"
+          ? rawPlacements[slot.id]
+          : null;
+        if (typeof rawTermId === "string" && validTermIds.has(rawTermId) && !usedTermIds.has(rawTermId)) {
+          placements[slot.id] = rawTermId;
+          usedTermIds.add(rawTermId);
+        }
+      });
+
+      const pool = [];
+      const rawPool = Array.isArray(rawTabState && rawTabState.pool)
+        ? rawTabState.pool
+        : [];
+
+      rawPool.forEach((termId) => {
+        if (typeof termId !== "string") {
+          return;
+        }
+        if (!validTermIds.has(termId) || usedTermIds.has(termId)) {
+          return;
+        }
+        usedTermIds.add(termId);
+        pool.push(termId);
+      });
+
+      termIds.forEach((termId) => {
+        if (!usedTermIds.has(termId)) {
+          usedTermIds.add(termId);
+          pool.push(termId);
+        }
+      });
+
+      let selectedTermId = rawTabState && typeof rawTabState.selectedTermId === "string"
+        ? rawTabState.selectedTermId
+        : null;
+      if (selectedTermId && !validTermIds.has(selectedTermId)) {
+        selectedTermId = null;
+      }
+      if (selectedTermId && !pool.includes(selectedTermId)) {
+        const isPlaced = Object.values(placements).includes(selectedTermId);
+        if (!isPlaced) {
+          selectedTermId = null;
+        }
+      }
+
+      return {
+        pool,
+        placements,
+        selectedTermId
+      };
+    }
+
+    function applyClinicoProgress(rawClinico) {
+      const cState = state.clinico;
+      cState.activeCaseIndex = 0;
+      cState.phase = 1;
+      cState.cases = [];
+      cState.score = 0;
+      cState.selectedSlotsForPhase1 = new Set();
+      cState.errorMsg = null;
+      cState.successMsg = null;
+      cState.phase2Term = null;
+      cState.rehabOptions = [];
+      cState.selectedRehabsForPhase3 = new Set();
+      cState.revealedPhase = null;
+
+      if (!rawClinico || typeof rawClinico !== "object") {
+        return;
+      }
+
+      const rawOrder = Array.isArray(rawClinico.caseOrder) ? rawClinico.caseOrder : [];
+      const seenCaseIndexes = new Set();
+      const orderedCaseIndexes = [];
+      rawOrder.forEach((index) => {
+        if (!Number.isInteger(index)) {
+          return;
+        }
+        if (index < 0 || index >= CASOS_CLINICOS.length || seenCaseIndexes.has(index)) {
+          return;
+        }
+        seenCaseIndexes.add(index);
+        orderedCaseIndexes.push(index);
+      });
+
+      if (orderedCaseIndexes.length === 0) {
+        return;
+      }
+
+      for (let i = 0; i < CASOS_CLINICOS.length; i += 1) {
+        if (!seenCaseIndexes.has(i)) {
+          orderedCaseIndexes.push(i);
+        }
+      }
+
+      cState.cases = orderedCaseIndexes.map((index) => CASOS_CLINICOS[index]);
+      if (!cState.cases.length) {
+        return;
+      }
+
+      if (Number.isInteger(rawClinico.activeCaseIndex)) {
+        cState.activeCaseIndex = Math.min(
+          Math.max(rawClinico.activeCaseIndex, 0),
+          cState.cases.length - 1
+        );
+      }
+
+      if ([1, 2, 3, 4].includes(rawClinico.phase)) {
+        cState.phase = rawClinico.phase;
+      }
+
+      if (Number.isFinite(rawClinico.score)) {
+        cState.score = Math.max(0, Math.floor(rawClinico.score));
+      }
+
+      const rawSelectedSlots = Array.isArray(rawClinico.selectedSlotsForPhase1)
+        ? rawClinico.selectedSlotsForPhase1
+        : [];
+      cState.selectedSlotsForPhase1 = new Set(
+        rawSelectedSlots.filter((slotId) => typeof slotId === "string" && SLOT_ID_SET.has(slotId))
+      );
+
+      if (typeof rawClinico.phase2Term === "string" && CLINICO_DIAGNOSES.has(rawClinico.phase2Term)) {
+        cState.phase2Term = rawClinico.phase2Term;
+      }
+
+      if ([1, 2, 3].includes(rawClinico.revealedPhase)) {
+        cState.revealedPhase = rawClinico.revealedPhase;
+      }
+
+      const rawRehabKeys = Array.isArray(rawClinico.rehabOptionKeys)
+        ? rawClinico.rehabOptionKeys
+        : [];
+      cState.rehabOptions = rawRehabKeys
+        .map((key) => REHAB_KEY_TO_TASK.get(key))
+        .filter((task) => Boolean(task));
+
+      const rawSelectedRehabs = Array.isArray(rawClinico.selectedRehabsForPhase3)
+        ? rawClinico.selectedRehabsForPhase3
+        : [];
+      cState.selectedRehabsForPhase3 = new Set(
+        rawSelectedRehabs.filter((idx) => Number.isInteger(idx) && idx >= 0 && idx < cState.rehabOptions.length)
+      );
+
+      cState.errorMsg = typeof rawClinico.errorMsg === "string" ? rawClinico.errorMsg : null;
+      cState.successMsg = typeof rawClinico.successMsg === "string" ? rawClinico.successMsg : null;
+    }
+
+    function createProgressSnapshot() {
+      const clinicoState = state.clinico;
+      const selectedSlotsForPhase1 = clinicoState.selectedSlotsForPhase1 instanceof Set
+        ? Array.from(clinicoState.selectedSlotsForPhase1)
+        : [];
+      const selectedRehabsForPhase3 = clinicoState.selectedRehabsForPhase3 instanceof Set
+        ? Array.from(clinicoState.selectedRehabsForPhase3)
+        : [];
+      const caseOrder = Array.isArray(clinicoState.cases)
+        ? clinicoState.cases
+            .map((caseItem) => CASE_TO_INDEX.get(caseItem))
+            .filter((index) => Number.isInteger(index))
+        : [];
+      const rehabOptionKeys = Array.isArray(clinicoState.rehabOptions)
+        ? clinicoState.rehabOptions
+            .map((task) => REHAB_TASK_TO_KEY.get(task))
+            .filter((key) => typeof key === "string")
+        : [];
+
+      const byTab = {};
+      TAB_KEYS.forEach((tabKey) => {
+        byTab[tabKey] = {
+          pool: Array.isArray(state.byTab[tabKey] && state.byTab[tabKey].pool)
+            ? [...state.byTab[tabKey].pool]
+            : [],
+          placements: state.byTab[tabKey] && state.byTab[tabKey].placements
+            ? { ...state.byTab[tabKey].placements }
+            : createEmptyPlacements(),
+          selectedTermId: state.byTab[tabKey] && typeof state.byTab[tabKey].selectedTermId === "string"
+            ? state.byTab[tabKey].selectedTermId
+            : null
+        };
+      });
+
+      const highlightSlotByTab = {};
+      TAB_KEYS.forEach((tabKey) => {
+        const highlight = state.highlightSlotByTab[tabKey];
+        highlightSlotByTab[tabKey] = SLOT_ID_SET.has(highlight) ? highlight : null;
+      });
+
+      return {
+        version: STORAGE_VERSION,
+        savedAt: Date.now(),
+        state: {
+          currentMode: state.currentMode,
+          currentTab: state.currentTab,
+          currentFocus: state.currentFocus,
+          byTab,
+          highlightSlotByTab,
+          clinico: {
+            caseOrder,
+            activeCaseIndex: clinicoState.activeCaseIndex,
+            phase: clinicoState.phase,
+            score: clinicoState.score,
+            selectedSlotsForPhase1,
+            phase2Term: clinicoState.phase2Term || null,
+            revealedPhase: clinicoState.revealedPhase || null,
+            rehabOptionKeys,
+            selectedRehabsForPhase3,
+            errorMsg: clinicoState.errorMsg || null,
+            successMsg: clinicoState.successMsg || null
+          }
+        }
+      };
+    }
+
+    function persistProgressNow() {
+      try {
+        const payload = createProgressSnapshot();
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+      } catch (error) {
+        console.warn("Unable to save local progress.", error);
+      }
+    }
+
+    function schedulePersistProgress() {
+      if (persistTimeoutId !== null) {
+        clearTimeout(persistTimeoutId);
+      }
+      persistTimeoutId = setTimeout(() => {
+        persistTimeoutId = null;
+        persistProgressNow();
+      }, 160);
+    }
+
+    function loadPersistedProgress() {
+      let raw = null;
+      try {
+        raw = localStorage.getItem(STORAGE_KEY);
+      } catch (error) {
+        console.warn("Unable to read local progress.", error);
+        return false;
+      }
+      if (!raw) {
+        return false;
+      }
+
+      let payload = null;
+      try {
+        payload = JSON.parse(raw);
+      } catch (error) {
+        console.warn("Invalid local progress. Starting a new session.", error);
+        return false;
+      }
+
+      if (!payload || typeof payload !== "object") {
+        return false;
+      }
+      if (payload.version !== STORAGE_VERSION || !payload.state || typeof payload.state !== "object") {
+        return false;
+      }
+
+      const persistedState = payload.state;
+      TAB_KEYS.forEach((tabKey) => {
+        const rawTabState = persistedState.byTab && persistedState.byTab[tabKey]
+          ? persistedState.byTab[tabKey]
+          : null;
+        state.byTab[tabKey] = normalizeTabProgress(tabKey, rawTabState);
+      });
+
+      TAB_KEYS.forEach((tabKey) => {
+        const rawHighlight = persistedState.highlightSlotByTab
+          ? persistedState.highlightSlotByTab[tabKey]
+          : null;
+        state.highlightSlotByTab[tabKey] = SLOT_ID_SET.has(rawHighlight) ? rawHighlight : null;
+      });
+
+      state.currentTab = TAB_KEYS.includes(persistedState.currentTab) ? persistedState.currentTab : "geral";
+      state.currentMode = MODE_KEYS.includes(persistedState.currentMode) ? persistedState.currentMode : "estudo";
+      state.currentFocus = FOCUS_ID_SET.has(persistedState.currentFocus) ? persistedState.currentFocus : "all";
+
+      applyClinicoProgress(persistedState.clinico);
+      if (state.currentMode === "clinico" && state.clinico.cases.length === 0) {
+        initClinicoMode();
+      }
+
+      return true;
+    }
+
+    function shuffle(list) {
+      const arr = [...list];
+      for (let i = arr.length - 1; i > 0; i -= 1) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    function createEmptyPlacements() {
+      return Object.fromEntries(SLOT_DEFS.map((slot) => [slot.id, null]));
+    }
+
+    function resetTab(tabKey) {
+      const termIds = Object.keys(MODELS[tabKey].termsBySlot);
+      state.byTab[tabKey] = {
+        pool: shuffle(termIds),
+        placements: createEmptyPlacements(),
+        selectedTermId: null
+      };
+    }
+
+    function termLabel(tabKey, termId) {
+      return MODELS[tabKey].termsBySlot[termId];
+    }
+
+    function slotStyle(slotEl, slot) {
+      slotEl.style.left = `${(slot.x / 1200) * 100}%`;
+      slotEl.style.top = `${(slot.y / 1000) * 100}%`;
+      slotEl.style.width = `${(slot.w / 1200) * 100}%`;
+      slotEl.style.height = `${(slot.h / 1000) * 100}%`;
+    }
+
+    function locateTerm(tabState, termId) {
+      if (tabState.pool.includes(termId)) {
+        return { type: "pool" };
+      }
+      for (const slotId of Object.keys(tabState.placements)) {
+        if (tabState.placements[slotId] === termId) {
+          return { type: "slot", slotId };
+        }
+      }
+      return null;
+    }
+
+    function moveTermToPool(tabState, termId) {
+      const location = locateTerm(tabState, termId);
+      if (!location) {
+        return;
+      }
+      if (location.type === "slot") {
+        tabState.placements[location.slotId] = null;
+      }
+      if (!tabState.pool.includes(termId)) {
+        tabState.pool.push(termId);
+      }
+    }
+
+    function placeTermInSlot(tabState, termId, targetSlotId) {
+      const source = locateTerm(tabState, termId);
+      if (!source) {
+        return false;
+      }
+
+      const isCorrectSlot = termId === targetSlotId;
+      if (!isCorrectSlot) {
+        moveTermToPool(tabState, termId);
+        return false;
+      }
+
+      const targetTerm = tabState.placements[targetSlotId] && tabState.placements[targetSlotId] !== termId
+        ? tabState.placements[targetSlotId]
+        : null;
+
+      if (source.type === "slot" && source.slotId === targetSlotId) {
+        return true;
+      }
+
+      if (source.type === "pool") {
+        tabState.pool = tabState.pool.filter((id) => id !== termId);
+      } else {
+        tabState.placements[source.slotId] = null;
+      }
+
+      if (targetTerm) {
+        moveTermToPool(tabState, targetTerm);
+      }
+
+      tabState.placements[targetSlotId] = termId;
+      return true;
+    }
+
+    function createTestChip(tabKey, termId) {
+      const tabState = state.byTab[tabKey];
+      const chip = document.createElement("button");
+      chip.type = "button";
+      chip.className = "term-chip";
+      chip.textContent = termLabel(tabKey, termId);
+      chip.dataset.termId = termId;
+      chip.draggable = true;
+
+      if (tabState.selectedTermId === termId) {
+        chip.classList.add("selected");
+      }
+
+      chip.addEventListener("dragstart", (event) => {
+        event.dataTransfer.setData("text/plain", termId);
+      });
+
+      chip.addEventListener("click", (event) => {
+        event.stopPropagation();
+        const active = state.byTab[state.currentTab];
+        active.selectedTermId = active.selectedTermId === termId ? null : termId;
+        render();
+      });
+
+      return chip;
+    }
+
+    function createStudyChip(tabKey, slotId) {
+      const chip = document.createElement("div");
+      chip.className = "term-chip study-chip";
+      chip.textContent = termLabel(tabKey, slotId);
+      return chip;
+    }
+
+    function wireDroppable(el, onDrop) {
+      el.ondragover = (event) => {
+        event.preventDefault();
+        el.classList.add("drag-over");
+      };
+
+      el.ondragleave = () => {
+        el.classList.remove("drag-over");
+      };
+
+      el.ondrop = (event) => {
+        event.preventDefault();
+        el.classList.remove("drag-over");
+        const termId = event.dataTransfer.getData("text/plain");
+        if (!termId) {
+          return;
+        }
+        onDrop(termId);
+      };
+    }
+
+    function getVisibleSlotsForStudy() {
+      const focus = STUDY_FOCUSES[state.currentFocus];
+      if (!focus || focus.slotIds === null) {
+        return new Set(SLOT_DEFS.map((slot) => slot.id));
+      }
+      return new Set(focus.slotIds);
+    }
+
+    function buildModeSwitch() {
+      modeSwitchEl.innerHTML = "";
+      [
+        { id: "estudo", label: "Study" },
+        { id: "teste", label: "Test" },
+        { id: "clinico", label: "Clinical" }
+      ].forEach((mode) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "mode-btn";
+        if (state.currentMode === mode.id) {
+          btn.classList.add("active");
+        }
+        btn.textContent = mode.label;
+        btn.setAttribute("aria-pressed", String(state.currentMode === mode.id));
+        btn.addEventListener("click", () => {
+          if (mode.id === "clinico" && state.currentMode !== "clinico" && state.clinico.cases.length === 0) {
+             initClinicoMode();
+          }
+          state.currentMode = mode.id;
+          const active = state.byTab[state.currentTab];
+          if(active) active.selectedTermId = null;
+          render();
+        });
+        modeSwitchEl.appendChild(btn);
+      });
+    }
+
+    function buildTabs() {
+      tabsEl.innerHTML = "";
+      for (const [tabKey, model] of Object.entries(MODELS)) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "tab";
+        if (tabKey === state.currentTab) {
+          btn.classList.add("active");
+        }
+        btn.setAttribute("aria-pressed", String(tabKey === state.currentTab));
+        btn.innerHTML = `
+          <span class="tab-title">${model.label}</span>
+          <span class="tab-subtitle">${model.subtitle}</span>
+        `;
+        btn.addEventListener("click", () => {
+          state.currentTab = tabKey;
+          const active = state.byTab[state.currentTab];
+          active.selectedTermId = null;
+          render();
+        });
+        tabsEl.appendChild(btn);
+      }
+    }
+
+    function renderStudyFilters() {
+      const show = state.currentMode === "estudo";
+      const filterBlock = studyFiltersEl.closest(".control-block");
+      if (filterBlock) {
+        filterBlock.classList.toggle("is-hidden", !show);
+      }
+      studyFiltersEl.classList.toggle("is-hidden", !show);
+      studyFiltersEl.innerHTML = "";
+
+      if (!show) {
+        return;
+      }
+
+      Object.entries(STUDY_FOCUSES).forEach(([focusId, focus]) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "study-filter";
+        if (state.currentFocus === focusId) {
+          btn.classList.add("active");
+        }
+        btn.textContent = focus.label;
+        btn.addEventListener("click", () => {
+          state.currentFocus = focusId;
+          const visibleSlots = getVisibleSlotsForStudy();
+          const highlighted = state.highlightSlotByTab[state.currentTab];
+          if (highlighted && !visibleSlots.has(highlighted)) {
+            state.highlightSlotByTab[state.currentTab] = null;
+          }
+          render();
+        });
+        studyFiltersEl.appendChild(btn);
+      });
+    }
+
+    function renderStudyPanel() {
+      const tabKey = state.currentTab;
+      const visibleSlots = getVisibleSlotsForStudy();
+
+      sideTitleEl.textContent = "Study Guide";
+      sideMetaEl.textContent = `${MODELS[tabKey].label} · click a term to highlight it in the model.`;
+
+      const groupsWrap = document.createElement("div");
+      groupsWrap.className = "study-groups";
+
+      STUDY_GROUPS.forEach((group) => {
+        const section = document.createElement("section");
+        section.className = "study-group";
+
+        const heading = document.createElement("h3");
+        heading.textContent = group.label;
+
+        const list = document.createElement("ul");
+        list.className = "study-list";
+
+        group.slotIds.forEach((slotId) => {
+          const item = document.createElement("li");
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "study-term-btn";
+          const termText = termLabel(tabKey, slotId);
+          btn.textContent = termText;
+
+          let detailHtml = "";
+          const isActive = state.highlightSlotByTab[tabKey] === slotId;
+
+          if (isActive) {
+            btn.classList.add("active");
+            
+            if (tabKey === "patologias") {
+              const caso = CASOS_CLINICOS.find(c => c.perturbacoes.includes(termText));
+              if (caso) {
+                detailHtml = `<div style="font-size:0.75rem; color:#4a4a4a; background:#fffaf0; padding:8px; border-radius:0 0 8px 8px; border:1px solid #e2c08d; border-top:none; margin-top:-4px; position:relative; z-index:0; line-height:1.35;">
+                  <strong>Symptoms:</strong> ${caso.sintomas_linguisticos}
+                </div>`;
+                btn.style.borderBottomLeftRadius = "0";
+                btn.style.borderBottomRightRadius = "0";
+                btn.style.position = "relative";
+                btn.style.zIndex = "1";
+              }
+            } else if (tabKey === "reabilitacao") {
+              let foundTask = null;
+              for (const caso of CASOS_CLINICOS) {
+                foundTask = caso.exemplos_tarefas_reabilitacao.find(t => t.tarefa.includes(termText) || termText.includes(t.tarefa));
+                if (foundTask) break;
+              }
+              if (foundTask) {
+                detailHtml = `<div style="font-size:0.75rem; color:#4a4a4a; background:#fffaf0; padding:8px; border-radius:0 0 8px 8px; border:1px solid #e2c08d; border-top:none; margin-top:-4px; position:relative; z-index:0; line-height:1.35;">
+                  <strong>Clinical Instructions:</strong> ${foundTask.instrucoes_clinicas}
+                </div>`;
+                btn.style.borderBottomLeftRadius = "0";
+                btn.style.borderBottomRightRadius = "0";
+                btn.style.position = "relative";
+                btn.style.zIndex = "1";
+              }
+            }
+          }
+
+          if (!visibleSlots.has(slotId)) {
+            btn.disabled = true;
+            btn.style.opacity = "0.55";
+          }
+
+          btn.addEventListener("click", () => {
+            state.highlightSlotByTab[tabKey] = state.highlightSlotByTab[tabKey] === slotId ? null : slotId;
+            render();
+          });
+
+          item.appendChild(btn);
+          if (detailHtml) {
+             item.insertAdjacentHTML('beforeend', detailHtml);
+          }
+          list.appendChild(item);
+        });
+
+        section.appendChild(heading);
+        section.appendChild(list);
+        groupsWrap.appendChild(section);
+      });
+
+      sideBodyEl.appendChild(groupsWrap);
+    }
+
+    function renderTestPanel() {
+      const tabKey = state.currentTab;
+      const tabState = state.byTab[tabKey];
+
+      sideTitleEl.textContent = "Terms";
+      sideMetaEl.textContent = `${tabState.pool.length} term(s) left to place`;
+
+      const pool = document.createElement("div");
+      pool.className = "pool";
+      pool.setAttribute("aria-label", "Term area");
+
+      tabState.pool.forEach((termId) => {
+        pool.appendChild(createTestChip(tabKey, termId));
+      });
+
+      wireDroppable(pool, (termId) => {
+        const active = state.byTab[state.currentTab];
+        moveTermToPool(active, termId);
+        active.selectedTermId = null;
+        render();
+      });
+
+      pool.onclick = () => {
+        const active = state.byTab[state.currentTab];
+        if (active.selectedTermId) {
+          moveTermToPool(active, active.selectedTermId);
+          active.selectedTermId = null;
+          render();
+        }
+      };
+
+      sideBodyEl.appendChild(pool);
+    }
+
+    function renderSidePanel() {
+      sideBodyEl.innerHTML = "";
+      if (state.currentMode === "estudo") {
+        renderStudyPanel();
+      } else if (state.currentMode === "teste") {
+        renderTestPanel();
+      } else if (state.currentMode === "clinico") {
+        renderClinicoPanel();
+      }
+    }
+
+    function renderStudyModel() {
+      const tabKey = state.currentTab;
+      const visibleSlots = getVisibleSlotsForStudy();
+      const highlighted = state.highlightSlotByTab[tabKey];
+
+      modelSurfaceEl.innerHTML = "";
+
+      SLOT_DEFS.forEach((slot) => {
+        const slotEl = document.createElement("div");
+        slotEl.className = "drop-slot study-slot";
+        slotEl.dataset.slotId = slot.id;
+        slotStyle(slotEl, slot);
+
+        const visible = visibleSlots.has(slot.id);
+        if (!visible) {
+          slotEl.classList.add("is-muted");
+        } else {
+          slotEl.appendChild(createStudyChip(tabKey, slot.id));
+        }
+
+        if (highlighted === slot.id && visible) {
+          slotEl.classList.add("is-highlight");
+        }
+
+        slotEl.addEventListener("click", () => {
+          if (!visible) {
+            return;
+          }
+          state.highlightSlotByTab[tabKey] = state.highlightSlotByTab[tabKey] === slot.id ? null : slot.id;
+          render();
+        });
+
+        modelSurfaceEl.appendChild(slotEl);
+      });
+    }
+
+    function renderTestModel() {
+      const tabKey = state.currentTab;
+      const tabState = state.byTab[tabKey];
+
+      modelSurfaceEl.innerHTML = "";
+
+      SLOT_DEFS.forEach((slot) => {
+        const slotEl = document.createElement("div");
+        slotEl.className = "drop-slot";
+        slotEl.dataset.slotId = slot.id;
+        slotStyle(slotEl, slot);
+
+        const termId = tabState.placements[slot.id];
+        if (termId) {
+          slotEl.appendChild(createTestChip(tabKey, termId));
+        }
+
+        wireDroppable(slotEl, (draggedTermId) => {
+          const active = state.byTab[state.currentTab];
+          placeTermInSlot(active, draggedTermId, slot.id);
+          active.selectedTermId = null;
+          render();
+        });
+
+        slotEl.addEventListener("click", () => {
+          const active = state.byTab[state.currentTab];
+          if (active.selectedTermId) {
+            placeTermInSlot(active, active.selectedTermId, slot.id);
+            active.selectedTermId = null;
+            render();
+            return;
+          }
+          const current = active.placements[slot.id];
+          if (current) {
+            active.selectedTermId = current;
+            render();
+          }
+        });
+
+        modelSurfaceEl.appendChild(slotEl);
+      });
+    }
+
+    function renderModel() {
+      if (state.currentMode === "estudo") {
+        renderStudyModel();
+      } else if (state.currentMode === "teste") {
+        renderTestModel();
+      } else if (state.currentMode === "clinico") {
+        renderClinicoModel();
+      }
+    }
+
+    function updateHeader() {
+      const copy = MODE_COPY[state.currentMode];
+      pageTitleEl.textContent = copy.title;
+      pageHintEl.textContent = copy.hint;
+      
+      if (state.currentMode === "clinico") {
+        modePillEl.textContent = `Score: ${state.clinico.score} pts`;
+        tabPillEl.textContent = `Case ${state.clinico.activeCaseIndex + 1} of ${state.clinico.cases.length}`;
+        tabsEl.closest('.control-block').classList.add("is-hidden");
+      } else {
+        modePillEl.textContent = `Mode: ${state.currentMode === "estudo" ? "Study" : "Test"}`;
+        tabPillEl.textContent = `View: ${MODELS[state.currentTab].label}`;
+        tabsEl.closest('.control-block').classList.remove("is-hidden");
+      }
+      
+      document.body.dataset.mode = state.currentMode;
+      shuffleBtn.classList.toggle("is-hidden", state.currentMode !== "teste");
+      updateFullscreenButton();
+    }
+
+    function currentFullscreenElement() {
+      return document.fullscreenElement || document.webkitFullscreenElement || null;
+    }
+
+    function updateFullscreenButton() {
+      if (!fullscreenBtn) {
+        return;
+      }
+      const isFullscreen = Boolean(currentFullscreenElement());
+      fullscreenBtn.textContent = isFullscreen ? "Exit Full Screen" : "Full Screen";
+      fullscreenBtn.setAttribute("aria-pressed", String(isFullscreen));
+    }
+
+    async function requestFullscreenMode() {
+      const root = document.documentElement;
+      if (root.requestFullscreen) {
+        return root.requestFullscreen();
+      }
+      if (root.webkitRequestFullscreen) {
+        return root.webkitRequestFullscreen();
+      }
+      return Promise.reject(new Error("Fullscreen API unavailable."));
+    }
+
+    async function exitFullscreenMode() {
+      if (document.exitFullscreen) {
+        return document.exitFullscreen();
+      }
+      if (document.webkitExitFullscreen) {
+        return document.webkitExitFullscreen();
+      }
+      return Promise.resolve();
+    }
+
+    async function toggleFullscreenMode() {
+      try {
+        if (currentFullscreenElement()) {
+          await exitFullscreenMode();
+        } else {
+          await requestFullscreenMode();
+        }
+      } catch (error) {
+        console.warn("Unable to toggle full screen mode.", error);
+      } finally {
+        updateFullscreenButton();
+        syncLayout();
+      }
+    }
+
+    async function handleExitApp() {
+      const shouldExit = confirm(
+        "Are you sure you want to exit the application? Current progress may be lost."
+      );
+      if (!shouldExit) {
+        return;
+      }
+
+      if (currentFullscreenElement()) {
+        try {
+          await exitFullscreenMode();
+        } catch (error) {
+          console.warn("Unable to exit full screen mode before leaving.", error);
+        }
+      }
+
+      if (window.history.length > 1) {
+        window.history.back();
+        return;
+      }
+
+      window.location.assign("about:blank");
+    }
+
+    async function tryStartInFullscreen() {
+      if (currentFullscreenElement()) {
+        updateFullscreenButton();
+        return;
+      }
+      try {
+        await requestFullscreenMode();
+      } catch (error) {
+        // Most browsers require a user interaction first.
+      } finally {
+        updateFullscreenButton();
+        syncLayout();
+      }
+    }
+
+    function fitWorkspaceToViewport() {
+      const appStyle = getComputedStyle(appEl);
+      const verticalPadding = parseFloat(appStyle.paddingTop) + parseFloat(appStyle.paddingBottom);
+      const rowGap = parseFloat(appStyle.rowGap || appStyle.gap || "0");
+      const availableHeight = window.innerHeight - verticalPadding - rowGap - headerEl.offsetHeight;
+      workspaceEl.style.height = `${Math.max(availableHeight, 280)}px`;
+    }
+
+    function fitModelSurface() {
+      const panelStyle = getComputedStyle(modelPanelEl);
+      const innerWidth = modelPanelEl.clientWidth
+        - parseFloat(panelStyle.paddingLeft)
+        - parseFloat(panelStyle.paddingRight);
+      const innerHeight = modelPanelEl.clientHeight
+        - parseFloat(panelStyle.paddingTop)
+        - parseFloat(panelStyle.paddingBottom);
+
+      if (innerWidth <= 0 || innerHeight <= 0) {
+        return;
+      }
+
+      let width = innerWidth;
+      let height = width / MODE_RATIO;
+
+      if (height > innerHeight) {
+        height = innerHeight;
+        width = height * MODE_RATIO;
+      }
+
+      modelSurfaceEl.style.width = `${Math.floor(width)}px`;
+      modelSurfaceEl.style.height = `${Math.floor(height)}px`;
+    }
+
+    function fitTextInsideChip(chip) {
+      const chipWidth = chip.clientWidth;
+      const chipHeight = chip.clientHeight;
+      if (chipWidth <= 12 || chipHeight <= 10) {
+        return;
+      }
+
+      const isFullscreen = Boolean(currentFullscreenElement());
+      const minFont = isFullscreen ? 7.2 : 5.6;
+      const maxFont = Math.min(
+        isFullscreen ? 24 : 16,
+        chipHeight * (isFullscreen ? 0.6 : 0.42) + (isFullscreen ? 6.2 : 5.1)
+      );
+      const safeWidth = chipWidth - (isFullscreen ? 0 : 2);
+      const safeHeight = chipHeight - (isFullscreen ? 0 : 2);
+      const widthSlack = isFullscreen ? 8 : 3;
+      const heightSlack = isFullscreen ? 5 : 2;
+      let fontSize = maxFont;
+
+      chip.style.lineHeight = isFullscreen ? "1.14" : "1.18";
+      chip.style.fontSize = `${fontSize}px`;
+
+      while (fontSize > minFont) {
+        const fitsWidth = chip.scrollWidth <= safeWidth + widthSlack;
+        const fitsHeight = chip.scrollHeight <= safeHeight + heightSlack;
+        if (fitsWidth && fitsHeight) {
+          break;
+        }
+        fontSize -= 0.5;
+        chip.style.fontSize = `${fontSize}px`;
+      }
+
+      chip.style.fontSize = `${Math.max(minFont, fontSize)}px`;
+    }
+
+    function fitModelChipTexts() {
+      modelSurfaceEl.querySelectorAll(".term-chip").forEach((chip) => {
+        fitTextInsideChip(chip);
+      });
+    }
+
+    function initClinicoMode() {
+      state.clinico.cases = shuffle([...CASOS_CLINICOS]);
+      state.clinico.activeCaseIndex = 0;
+      state.clinico.score = 0;
+      resetClinicoPhase();
+    }
+
+    function resetClinicoPhase() {
+      state.clinico.phase = 1;
+      state.clinico.selectedSlotsForPhase1.clear();
+      state.clinico.errorMsg = null;
+      state.clinico.successMsg = null;
+      state.clinico.phase2Term = null;
+      state.clinico.revealedPhase = null;
+      
+      const currentCase = state.clinico.cases[state.clinico.activeCaseIndex];
+      if (!currentCase) return;
+      
+      const allRehabs = CASOS_CLINICOS.flatMap(c => c.exemplos_tarefas_reabilitacao);
+      const correctRehabs = currentCase.exemplos_tarefas_reabilitacao;
+      const distractors = shuffle(allRehabs.filter(r => !correctRehabs.includes(r))).slice(0, 2);
+      state.clinico.rehabOptions = shuffle([...correctRehabs, ...distractors]);
+      state.clinico.selectedRehabsForPhase3 = new Set();
+    }
+
+    function renderClinicoPanel() {
+      const cState = state.clinico;
+      const currentCase = cState.cases[cState.activeCaseIndex];
+
+      if (!currentCase) {
+        sideTitleEl.textContent = "Congratulations!";
+        sideMetaEl.textContent = "You have completed all clinical cases.";
+        sideBodyEl.innerHTML = `<p class="clinico-sintomas">Your final score was ${cState.score} points.</p>
+                                <button class="clinico-btn" onclick="initClinicoMode(); render();">Restart Game</button>`;
+        return;
+      }
+
+      sideTitleEl.textContent = "Clinical Workflow";
+      sideMetaEl.textContent = `Analyze the symptoms carefully.`;
+
+      let html = `<div class="clinico-card">
+        <span class="fase-badge ${cState.phase === 1 ? 'active' : ''}">Step 1: Lesion</span>
+        <span class="fase-badge ${cState.phase === 2 ? 'active' : ''}">Step 2: Diagnosis</span>
+        <span class="fase-badge ${cState.phase === 3 ? 'active' : ''}">Step 3: Treatment</span>
+
+        <div class="clinico-sintomas">
+          <strong>Linguistic Symptoms:</strong><br/>
+          ${currentCase.sintomas_linguisticos}
+        </div>
+      `;
+
+      if (cState.errorMsg) {
+        html += `<div class="clinico-feedback error">${cState.errorMsg}</div>`;
+      }
+      if (cState.successMsg) {
+        html += `<div class="clinico-feedback success">${cState.successMsg}</div>`;
+      }
+
+      if (cState.phase === 1) {
+        html += `<p style="font-size:0.85rem; margin-bottom:5px;"><strong>Localize the Lesion:</strong><br/>In the model on the right, select the module(s) that generate these symptoms.</p>`;
+
+        if (cState.revealedPhase === 1) {
+          html += `<button class="clinico-btn" id="btnContinueReveal">Continue Without Scoring</button>`;
+        } else {
+          html += `<div class="clinico-actions">
+                    <button class="clinico-btn secondary" id="btnRevealP1">Show Correct Answer</button>
+                    <button class="clinico-btn" id="btnValidateP1" ${cState.selectedSlotsForPhase1.size === 0 ? 'disabled' : ''}>Validate Hypothesis</button>
+                  </div>`;
+        }
+      } else if (cState.phase === 2) {
+        html += `<p style="font-size:0.85rem; margin-bottom:5px;">Which is the <strong>corresponding disorder</strong>?</p>
+                 <div class="rehab-list" id="diagList">`;
+
+        const diagOptions = [...new Set(CASOS_CLINICOS.map(c => c.perturbacoes))].sort();
+        diagOptions.forEach(opt => {
+          const isSelected = cState.phase2Term === opt;
+          html += `<button class="rehab-option ${isSelected ? 'selected' : ''}" data-opt="${opt}">${opt}</button>`;
+        });
+
+        html += `</div>`;
+        if (cState.revealedPhase === 2) {
+          html += `<button class="clinico-btn" id="btnContinueReveal">Continue Without Scoring</button>`;
+        } else {
+          html += `<div class="clinico-actions">
+                    <button class="clinico-btn secondary" id="btnRevealP2">Show Correct Answer</button>
+                    <button class="clinico-btn" id="btnValidateP2" ${!cState.phase2Term ? 'disabled' : ''}>Confirm Diagnosis</button>
+                  </div>`;
+        }
+      } else if (cState.phase === 3) {
+        html += `<p style="font-size:0.85rem; margin-bottom:5px;">Select the <strong>indicated rehabilitation task(s)</strong>:</p>
+                 <div class="rehab-list" id="rehabList">`;
+
+        cState.rehabOptions.forEach((opt, idx) => {
+          const isSelected = cState.selectedRehabsForPhase3.has(idx);
+          html += `<div class="rehab-option ${isSelected ? 'selected' : ''}" data-idx="${idx}">
+                      <strong>${opt.tarefa}</strong><br/>
+                      <span style="font-size:0.75rem; color:#555;">${opt.instrucoes_clinicas}</span>
+                    </div>`;
+        });
+
+        html += `</div>`;
+        if (cState.revealedPhase === 3) {
+          html += `<button class="clinico-btn" id="btnContinueReveal">Continue Without Scoring</button>`;
+        } else {
+          html += `<div class="clinico-actions">
+                    <button class="clinico-btn secondary" id="btnRevealP3">Show Correct Answer</button>
+                    <button class="clinico-btn" id="btnValidateP3" ${cState.selectedRehabsForPhase3.size === 0 ? 'disabled' : ''}>Apply Intervention</button>
+                  </div>`;
+        }
+      } else if (cState.phase === 4) {
+        html += `<button class="clinico-btn" id="btnNextCase">Proceed to Next Case</button>`;
+      }
+
+      html += `</div>`;
+      sideBodyEl.innerHTML = html;
+
+      if (cState.phase === 1) {
+        const btnContinue = document.getElementById("btnContinueReveal");
+        const btnValidate = document.getElementById("btnValidateP1");
+        const btnReveal = document.getElementById("btnRevealP1");
+
+        if (cState.revealedPhase === 1) {
+          if (btnContinue) btnContinue.onclick = () => continueAfterReveal();
+        } else {
+          if (btnValidate) btnValidate.onclick = () => validatePhase1();
+          if (btnReveal) btnReveal.onclick = () => revealCurrentPhaseAnswer();
+        }
+      } else if (cState.phase === 2) {
+        if (cState.revealedPhase !== 2) {
+          document.querySelectorAll("#diagList .rehab-option").forEach(el => {
+            el.onclick = () => {
+              cState.phase2Term = el.dataset.opt;
+              cState.errorMsg = null;
+              cState.successMsg = null;
+              render();
+            };
+          });
+        }
+
+        const btnContinue = document.getElementById("btnContinueReveal");
+        const btnValidate = document.getElementById("btnValidateP2");
+        const btnReveal = document.getElementById("btnRevealP2");
+
+        if (cState.revealedPhase === 2) {
+          if (btnContinue) btnContinue.onclick = () => continueAfterReveal();
+        } else {
+          if (btnValidate) btnValidate.onclick = () => validatePhase2();
+          if (btnReveal) btnReveal.onclick = () => revealCurrentPhaseAnswer();
+        }
+      } else if (cState.phase === 3) {
+        if (cState.revealedPhase !== 3) {
+          document.querySelectorAll("#rehabList .rehab-option").forEach(el => {
+            el.onclick = () => {
+              const idx = parseInt(el.dataset.idx, 10);
+              if (cState.selectedRehabsForPhase3.has(idx)) {
+                cState.selectedRehabsForPhase3.delete(idx);
+              } else {
+                cState.selectedRehabsForPhase3.add(idx);
+              }
+              cState.errorMsg = null;
+              cState.successMsg = null;
+              render();
+            };
+          });
+        }
+
+        const btnContinue = document.getElementById("btnContinueReveal");
+        const btnValidate = document.getElementById("btnValidateP3");
+        const btnReveal = document.getElementById("btnRevealP3");
+
+        if (cState.revealedPhase === 3) {
+          if (btnContinue) btnContinue.onclick = () => continueAfterReveal();
+        } else {
+          if (btnValidate) btnValidate.onclick = () => validatePhase3();
+          if (btnReveal) btnReveal.onclick = () => revealCurrentPhaseAnswer();
+        }
+      } else if (cState.phase === 4) {
+        const btn = document.getElementById("btnNextCase");
+        if (btn) btn.onclick = () => {
+          cState.activeCaseIndex++;
+          resetClinicoPhase();
+          render();
+        };
+      }
+    }
+
+    function getExpectedSlotsForCurrentCase() {
+      const cState = state.clinico;
+      const currentCase = cState.cases[cState.activeCaseIndex];
+      let expectedSlots = [];
+      currentCase.modulos_vias_afetados.forEach(mod => {
+         if(MODULO_TO_SLOT[mod]) {
+           expectedSlots = expectedSlots.concat(MODULO_TO_SLOT[mod]);
+         }
+      });
+      return expectedSlots;
+    }
+
+    function revealCurrentPhaseAnswer() {
+      const cState = state.clinico;
+      const currentCase = cState.cases[cState.activeCaseIndex];
+      if (!currentCase || cState.phase >= 4) {
+        return;
+      }
+
+      const shouldReveal = confirm("Show the correct answer for this phase? This phase will not award points.");
+      if (!shouldReveal) {
+        return;
+      }
+
+      cState.errorMsg = null;
+
+      if (cState.phase === 1) {
+        cState.selectedSlotsForPhase1 = new Set(getExpectedSlotsForCurrentCase());
+      } else if (cState.phase === 2) {
+        cState.phase2Term = currentCase.perturbacoes;
+      } else if (cState.phase === 3) {
+        cState.selectedRehabsForPhase3 = new Set();
+        cState.rehabOptions.forEach((opt, idx) => {
+          if (currentCase.exemplos_tarefas_reabilitacao.includes(opt)) {
+            cState.selectedRehabsForPhase3.add(idx);
+          }
+        });
+      }
+
+      cState.revealedPhase = cState.phase;
+      cState.successMsg = "Correct answer shown. Click \"Continue Without Scoring\" to proceed.";
+      render();
+    }
+
+    function continueAfterReveal() {
+      const cState = state.clinico;
+      if (cState.revealedPhase !== cState.phase) {
+        return;
+      }
+
+      cState.errorMsg = null;
+      cState.revealedPhase = null;
+
+      if (cState.phase === 1) {
+        cState.phase = 2;
+        cState.successMsg = "Correct lesion shown. Proceed to diagnosis.";
+      } else if (cState.phase === 2) {
+        cState.phase = 3;
+        cState.successMsg = "Correct diagnosis shown. Proceed to intervention.";
+      } else if (cState.phase === 3) {
+        cState.phase = 4;
+        cState.successMsg = "Correct plan shown. You may proceed to the next case.";
+      }
+
+      render();
+    }
+
+    function validatePhase1() {
+      const expected = getExpectedSlotsForCurrentCase();
+      const selectedArr = Array.from(state.clinico.selectedSlotsForPhase1);
+      state.clinico.revealedPhase = null;
+      
+      const isCorrect = expected.length > 0 && expected.length === selectedArr.length && expected.every(e => selectedArr.includes(e));
+      if (isCorrect) {
+        state.clinico.score += 100;
+        state.clinico.phase = 2;
+        state.clinico.errorMsg = null;
+        state.clinico.successMsg = "Lesion correctly localized. You earned +100 pts.";
+      } else {
+        state.clinico.score = Math.max(0, state.clinico.score - 20);
+        state.clinico.errorMsg = "Incorrect topography. Review the symptoms (-20 pts).";
+        state.clinico.selectedSlotsForPhase1.clear();
+      }
+      render();
+    }
+
+    function validatePhase2() {
+      const currentCase = state.clinico.cases[state.clinico.activeCaseIndex];
+      state.clinico.revealedPhase = null;
+      if (state.clinico.phase2Term === currentCase.perturbacoes) {
+        state.clinico.score += 100;
+        state.clinico.phase = 3;
+        state.clinico.errorMsg = null;
+        state.clinico.successMsg = "Correct diagnosis. You earned +100 pts. Proceed to intervention.";
+      } else {
+        state.clinico.score = Math.max(0, state.clinico.score - 20);
+        state.clinico.errorMsg = "Incorrect diagnosis. Try again (-20 pts).";
+        state.clinico.phase2Term = null;
+      }
+      render();
+    }
+
+    function validatePhase3() {
+      const currentCase = state.clinico.cases[state.clinico.activeCaseIndex];
+      state.clinico.revealedPhase = null;
+      const correctTasks = currentCase.exemplos_tarefas_reabilitacao;
+      let allCorrect = true;
+      let selectedCount = 0;
+      
+      state.clinico.selectedRehabsForPhase3.forEach(idx => {
+         selectedCount++;
+         const selTask = state.clinico.rehabOptions[idx];
+         if (!correctTasks.includes(selTask)) {
+           allCorrect = false;
+         }
+      });
+
+      if (selectedCount === correctTasks.length && allCorrect) {
+        state.clinico.score += 100;
+        state.clinico.phase = 4;
+        state.clinico.errorMsg = null;
+        state.clinico.successMsg = "Perfect rehabilitation plan. You earned +100 pts. Case solved.";
+      } else {
+        state.clinico.score = Math.max(0, state.clinico.score - 20);
+        state.clinico.errorMsg = "Incorrect or incomplete plan. Select only the indicated tasks (-20 pts).";
+        state.clinico.selectedRehabsForPhase3.clear();
+      }
+      render();
+    }
+
+    function renderClinicoModel() {
+      modelSurfaceEl.innerHTML = "";
+      const cState = state.clinico;
+      const expectedSlots = getExpectedSlotsForCurrentCase();
+
+      SLOT_DEFS.forEach((slot) => {
+        const slotEl = document.createElement("div");
+        slotEl.className = "drop-slot study-slot slot-clinico";
+        slotEl.dataset.slotId = slot.id;
+        slotStyle(slotEl, slot);
+
+        if (cState.phase === 1) {
+          const phase1Revealed = cState.revealedPhase === 1;
+          if (cState.selectedSlotsForPhase1.has(slot.id)) {
+            slotEl.classList.add("selected");
+          }
+          if (phase1Revealed && expectedSlots.includes(slot.id)) {
+            slotEl.classList.add("success");
+          }
+          if (!phase1Revealed) {
+            slotEl.addEventListener("click", () => {
+               if (cState.selectedSlotsForPhase1.has(slot.id)) {
+                 cState.selectedSlotsForPhase1.delete(slot.id);
+               } else {
+                 cState.selectedSlotsForPhase1.add(slot.id);
+               }
+               cState.errorMsg = null;
+               cState.successMsg = null;
+               render();
+            });
+          } else {
+            slotEl.classList.remove("slot-clinico");
+          }
+        } else {
+          // Phases 2 and 3: Show the lesion in green and disable model interactions.
+          if (expectedSlots.includes(slot.id)) {
+            slotEl.classList.add("success");
+            slotEl.classList.remove("slot-clinico");
+          } else {
+            slotEl.style.opacity = "0.42";
+            slotEl.classList.remove("slot-clinico");
+          }
+        }
+
+        const chip = createStudyChip("geral", slot.id);
+        
+        slotEl.appendChild(chip);
+        modelSurfaceEl.appendChild(slotEl);
+      });
+    }
+
+    let textFitRafId = null;
+    let textFitRafIdPost = null;
+    let textFitTimeoutId = null;
+    function syncLayout() {
+      fitWorkspaceToViewport();
+      fitModelSurface();
+      if (textFitRafId !== null) {
+        cancelAnimationFrame(textFitRafId);
+      }
+      if (textFitRafIdPost !== null) {
+        cancelAnimationFrame(textFitRafIdPost);
+      }
+      if (textFitTimeoutId !== null) {
+        clearTimeout(textFitTimeoutId);
+      }
+      textFitRafId = requestAnimationFrame(() => {
+        textFitRafId = null;
+        fitModelChipTexts();
+        textFitRafIdPost = requestAnimationFrame(() => {
+          textFitRafIdPost = null;
+          fitWorkspaceToViewport();
+          fitModelSurface();
+          fitModelChipTexts();
+        });
+      });
+      textFitTimeoutId = setTimeout(() => {
+        textFitTimeoutId = null;
+        fitWorkspaceToViewport();
+        fitModelSurface();
+        fitModelChipTexts();
+      }, 120);
+    }
+
+    function render() {
+      buildModeSwitch();
+      buildTabs();
+      renderStudyFilters();
+      updateHeader();
+      renderSidePanel();
+      renderModel();
+      syncLayout();
+      schedulePersistProgress();
+    }
+
+    shuffleBtn.addEventListener("click", () => {
+      if (state.currentMode !== "teste") {
+        return;
+      }
+      resetTab(state.currentTab);
+      render();
+    });
+
+    fullscreenBtn.addEventListener("click", () => {
+      toggleFullscreenMode();
+    });
+
+    exitBtn.addEventListener("click", () => {
+      handleExitApp();
+    });
+
+    let resizeRafId = null;
+    window.addEventListener("resize", () => {
+      if (resizeRafId !== null) {
+        cancelAnimationFrame(resizeRafId);
+      }
+      resizeRafId = requestAnimationFrame(() => {
+        resizeRafId = null;
+        syncLayout();
+      });
+    });
+
+    document.addEventListener("fullscreenchange", () => {
+      updateFullscreenButton();
+      syncLayout();
+    });
+    document.addEventListener("webkitfullscreenchange", () => {
+      updateFullscreenButton();
+      syncLayout();
+    });
+    window.addEventListener("load", () => {
+      syncLayout();
+    });
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => {
+        syncLayout();
+      });
+    }
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "hidden") {
+        persistProgressNow();
+      }
+    });
+    window.addEventListener("beforeunload", () => {
+      persistProgressNow();
+    });
+
+    Object.keys(MODELS).forEach((tabKey) => {
+      resetTab(tabKey);
+      state.highlightSlotByTab[tabKey] = null;
+    });
+
+    loadPersistedProgress();
+    render();
+    tryStartInFullscreen();
+  </script>
+</body>
+</html>
